@@ -2626,3 +2626,24 @@ def test_tool_calling_agents_raises_agent_execution_error_when_tool_raises():
     agent = ToolCallingAgent(model=FakeToolCallModel(), tools=[_sample_tool])
     with pytest.raises(AgentExecutionError):
         agent.execute_tool_call(_sample_tool.name, "sample")
+
+
+def test_tool_calling_agent_substitutes_state_variables_in_positional_arguments():
+    @tool
+    def _echo_tool(column: str) -> str:
+        """Echo the column name back
+
+        Args:
+            column: The column name
+        Returns:
+            The same string
+        """
+
+        return column
+
+    agent = ToolCallingAgent(model=FakeToolCallModel(), tools=[_echo_tool])
+    agent.state["current"] = "price"
+
+    assert agent.execute_tool_call(_echo_tool.name, {"column": "current"}) == "price"
+    assert agent.execute_tool_call(_echo_tool.name, "current") == "price"
+    assert agent.execute_tool_call(_echo_tool.name, "plain") == "plain"

@@ -1450,6 +1450,8 @@ class ToolCallingAgent(MultiStepAgent):
                 key: self.state.get(value, value) if isinstance(value, str) else value
                 for key, value in arguments.items()
             }
+        if isinstance(arguments, str):
+            return self.state.get(arguments, arguments)
         return arguments
 
     def execute_tool_call(self, tool_name: str, arguments: dict[str, str] | str) -> Any:
